@@ -139,6 +139,25 @@ class TaskUpdateSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 "At least one field must be provided to update."
             )
+        
+        instance = self.instance
+        if not instance:
+            return attrs
+
+        has_change = False
+
+        for field, new_value in attrs.items():
+            old_value = getattr(instance, field)
+
+            if old_value != new_value:
+                has_change = True
+                break
+
+        if not has_change:
+            raise serializers.ValidationError(
+                "No changes detected. Please modify at least one field."
+            )
+
         return attrs
 
     def update(self, instance, validated_data):

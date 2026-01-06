@@ -4,7 +4,7 @@ from rest_framework.permissions import AllowAny , IsAuthenticated
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from users.serializers import RegisterSerializer , LoginSerializer , ResetPasswordSerializer , LogoutSerializer , TokenRefreshSerializer , UserDetailSerializer
+from users.serializers import RegisterSerializer , LoginSerializer , ResetPasswordSerializer , LogoutSerializer , TokenRefreshSerializer , UserListDetailSerializer
 
 
 class RegisterAPIView(APIView):
@@ -15,7 +15,7 @@ class RegisterAPIView(APIView):
         serializer.is_valid(raise_exception=True)
 
         user_instance = serializer.save()
-        response_serializer = UserDetailSerializer(user_instance)
+        response_serializer = UserListDetailSerializer(user_instance)
 
         return Response(
             {

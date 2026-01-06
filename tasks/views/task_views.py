@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from core.choices import UserRoleChoices
 from core.pagination import DefaultPagination
+from tasks.services import update_task
 from tasks.models import Task
 from tasks.serializers.task_serializers import (
     TaskCreateSerializer,
@@ -45,7 +46,7 @@ class TaskListCreateAPIView(APIView):
 
     def get(self, request):
         user = request.user
-
+        
         if user.role == UserRoleChoices.ADMIN:
             queryset = Task.objects.filter(deleted_at__isnull = True)
 
@@ -131,8 +132,12 @@ class TaskDetailUpdateDeleteAPIView(APIView):
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
 
+        task = update_task(
+            task,
+            user=user,
+            **serializer.validated_data
+        )
         return Response(
             {
                 "status": "success",

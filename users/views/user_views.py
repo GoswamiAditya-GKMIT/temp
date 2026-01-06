@@ -6,8 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 
 from users.serializers.user_serializers import (
-    UserListSerializer,
-    UserDetailSerializer,
+    UserListDetailSerializer,
     # UserUpdateSerializer,
 )
 from core.permissions import IsAdmin
@@ -28,7 +27,7 @@ class UserListAPIView(APIView):
         paginator = DefaultPagination()
         page = paginator.paginate_queryset(queryset, request)
 
-        serializer = UserListSerializer(page, many=True)
+        serializer = UserListDetailSerializer(page, many=True)
 
         response_data = {
             "status": "success",
@@ -45,7 +44,7 @@ class UserMeAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        serializer = UserDetailSerializer(request.user)
+        serializer = UserListDetailSerializer(request.user)
         return Response(
             {
                 "status": "success",
@@ -62,7 +61,7 @@ class UserDetailAPIView(APIView):
     def get(self, request, id):
         user = get_object_or_404(User, id=id, deleted_at__isnull=True)
 
-        serializer = UserDetailSerializer(user)
+        serializer = UserListDetailSerializer(user)
         return Response(
             {
                 "status": "success",
@@ -94,7 +93,7 @@ class UserDetailAPIView(APIView):
 #             {
 #                 "status": "success",
 #                 "message": "Profile updated successfully",
-#                 "data": UserDetailSerializer(user).data,
+#                 "data": UserListDetailSerializer(user).data,
 #                 "metadata": None,
 #             },
 #             status=status.HTTP_200_OK,
